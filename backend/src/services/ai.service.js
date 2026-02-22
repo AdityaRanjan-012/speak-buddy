@@ -14,8 +14,17 @@ const MODEL_NAME = 'llama-3.3-70b-versatile';
  * @param {string} text - The raw text from the model
  */
 const parseJSON = (text) => {
-    const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-    return JSON.parse(cleaned);
+    try {
+        const cleaned = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+        return JSON.parse(cleaned);
+    } catch (err) {
+        const match = text.match(/\[[\s\S]*\]|\{[\s\S]*\}/);
+        if (match) {
+            return JSON.parse(match[0]);
+        }
+        console.error("AI Output:", text);
+        throw new Error("Could not parse JSON from AI response.");
+    }
 };
 
 /**
