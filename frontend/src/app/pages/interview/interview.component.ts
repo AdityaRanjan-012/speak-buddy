@@ -83,7 +83,7 @@ export class InterviewComponent implements OnDestroy {
         this.isLoading = true;
         this.interviewService.startSession(this.interviewType).subscribe({
             next: (res) => {
-                this.activeSession = res.session;
+                this.activeSession = { _id: res.sessionId };
                 this.questions = res.questions;
                 this.currentQuestionIndex = 0;
                 this.sessionState = 'active';

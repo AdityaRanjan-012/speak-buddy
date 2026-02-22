@@ -75,7 +75,8 @@ export class PracticeComponent implements OnDestroy {
         this.isLoading = true;
         this.practiceService.startPractice(this.selectedScenario).subscribe({
             next: (res) => {
-                this.activeSession = res.session;
+                // The backend returns { sessionId, practicePrompt }
+                this.activeSession = { _id: res.sessionId };
                 this.generatedPrompt = res.practicePrompt;
                 this.sessionState = 'prompt';
                 this.isLoading = false;
