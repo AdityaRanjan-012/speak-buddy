@@ -60,7 +60,7 @@ const sessionSchema = new mongoose.Schema(
 );
 
 // Compute overall scores before saving
-sessionSchema.pre('save', function (next) {
+sessionSchema.pre('save', function () {
     if (this.feedbacks && this.feedbacks.length > 0) {
         const count = this.feedbacks.length;
         this.overallFluency = +(this.feedbacks.reduce((s, f) => s + (f.fluencyScore || 0), 0) / count).toFixed(1);
@@ -69,7 +69,6 @@ sessionSchema.pre('save', function (next) {
         this.overallScore = +((this.overallFluency + this.overallConfidence + this.overallClarity) / 3).toFixed(1);
         this.totalQuestions = count;
     }
-    next();
 });
 
 module.exports = mongoose.model('Session', sessionSchema);
