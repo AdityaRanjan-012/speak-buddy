@@ -13,7 +13,7 @@ const VALID_SCENARIOS = [
 /**
  * Get a practice scenario prompt from AI.
  */
-const startPractice = async (scenario) => {
+const startPractice = async (userId, scenario) => {
     if (!VALID_SCENARIOS.includes(scenario)) {
         throw Object.assign(new Error('Invalid scenario selected.'), { statusCode: 400 });
     }
@@ -21,7 +21,7 @@ const startPractice = async (scenario) => {
     const practicePrompt = await aiService.generatePracticePrompt(scenario);
 
     const session = await Session.create({
-        userId: null, // filled in controller
+        userId,
         sessionType: 'practice',
         scenario,
         status: 'in-progress',

@@ -3,10 +3,7 @@ const practiceService = require('../services/practice.service');
 const startPractice = async (req, res, next) => {
     try {
         const { scenario } = req.body;
-        const result = await practiceService.startPractice(scenario);
-        // Attach userId to session
-        const Session = require('../models/Session');
-        await Session.findByIdAndUpdate(result.sessionId, { userId: req.user._id });
+        const result = await practiceService.startPractice(req.user._id, scenario);
         res.status(200).json({ success: true, ...result });
     } catch (err) {
         next(err);
