@@ -1,0 +1,255 @@
+<div class="min-h-screen bg-gray-50 py-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!-- Top Bar -->
+        <div class="flex items-center justify-between mb-8">
+            <button (click)="goHome()" class="flex items-center text-gray-500 hover:text-gray-900 transition-colors">
+                <svg xmlns="http://www.w3.org/O/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Dashboard
+            </button>
+            <h1 class="text-2xl font-bold text-gray-900">Mock Interview</h1>
+            <div class="w-24"></div> <!-- Spacer for flex alignment -->
+        </div>
+
+        <!-- INITIAL SETUP STATE -->
+        <div *ngIf="sessionState === 'setup'"
+            class="bg-white shadow rounded-xl p-8 border border-gray-100 max-w-2xl mx-auto">
+            <div class="text-center mb-8">
+                <div class="mx-auto h-16 w-16 bg-blue-100 rounded-full flex items-center justify-center mb-4">
+                    <svg class="h-8 w-8 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                        viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-900">Start Mock Interview</h2>
+                <p class="mt-2 text-gray-500">Select the type of round you want to practice. The AI will generate 5
+                    relevant questions.</p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Interview Round Type</label>
+                    <select [(ngModel)]="interviewType"
+                        class="mt-1 block w-full pl-3 pr-10 py-3 text-base border border-gray-300 focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm rounded-md shadow-sm bg-white">
+                        <option value="HR">HR Round (Behavioral & Cultural)</option>
+                        <option value="Managerial">Managerial Round (Leadership & Conflict)</option>
+                        <option value="Technical">Technical Round (Problem Solving & Logic)</option>
+                    </select>
+                </div>
+
+                <button (click)="startInterview()" [disabled]="isLoading"
+                    class="w-full flex justify-center items-center py-3 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors">
+                    <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                        xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                        </circle>
+                        <path class="opacity-75" fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                        </path>
+                    </svg>
+                    {{ isLoading ? 'Generating Questions...' : 'Start Interview' }}
+                </button>
+            </div>
+        </div>
+
+        <!-- ACTIVE QUESTION STATE -->
+        <div *ngIf="sessionState === 'active' && questions.length > 0" class="space-y-6">
+            <!-- Progress Bar -->
+            <div class="bg-white shadow rounded-xl p-4 border border-gray-100 flex items-center justify-between">
+                <span class="text-sm font-medium text-gray-500">Question {{ currentQuestionIndex + 1 }} of {{
+                    questions.length }}</span>
+                <div class="flex gap-1">
+                    <div *ngFor="let q of questions; let i = index"
+                        [ngClass]="i <= currentQuestionIndex ? 'bg-blue-600' : 'bg-gray-200'"
+                        class="h-2 w-8 rounded-full transition-colors">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Interaction Area -->
+            <div class="bg-white shadow rounded-xl p-8 border border-gray-100 flex flex-col items-center min-h-[400px]">
+
+                <div class="w-full text-center mb-10">
+                    <span
+                        class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800 mb-4">
+                        {{ interviewType.toUpperCase() }} ROUND
+                    </span>
+                    <h2 class="text-3xl font-bold text-gray-900 leading-tight">
+                        "{{ questions[currentQuestionIndex] }}"
+                    </h2>
+                </div>
+
+                <!-- Recording Indicator and Button -->
+                <div class="flex-1 w-full flex flex-col items-center justify-center">
+
+                    <button (click)="toggleRecording()"
+                        [ngClass]="isRecording ? 'bg-red-100 hover:bg-red-200 ring-4 ring-red-100' : 'bg-blue-100 hover:bg-blue-200'"
+                        class="h-24 w-24 rounded-full flex items-center justify-center transition-all duration-300 ease-in-out">
+                        <svg *ngIf="!isRecording" class="h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg"
+                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                        </svg>
+                        <div *ngIf="isRecording" class="h-8 w-8 bg-red-600 rounded animate-pulse"></div>
+                    </button>
+
+                    <p class="mt-4 text-sm font-medium" [ngClass]="isRecording ? 'text-red-600' : 'text-gray-500'">
+                        {{ isRecording ? 'Listening... Tap to stop' : 'Tap the microphone to reply' }}
+                    </p>
+
+                    <!-- Live Transcript Output -->
+                    <div class="w-full max-w-2xl mt-8">
+                        <textarea [(ngModel)]="transcript"
+                            placeholder="Your spoken answer will appear here... (You can also type if your mic is broken)"
+                            rows="4"
+                            class="block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-md p-4 bg-gray-50 resize-y transition-colors"
+                            [ngClass]="isRecording ? 'border-red-300 bg-red-50' : 'border-gray-300'"></textarea>
+                    </div>
+                </div>
+
+                <!-- Action / Submit -->
+                <div class="w-full flex justify-end mt-8 border-t border-gray-100 pt-6">
+                    <button (click)="submitAnswer()" [disabled]="isLoading || isRecording || !transcript"
+                        class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transition-colors">
+                        <svg *ngIf="isLoading" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                            xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4">
+                            </circle>
+                            <path class="opacity-75" fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                            </path>
+                        </svg>
+                        {{ isLoading ? 'AI is Evaluating...' : 'Submit Answer' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEEDBACK STATE -->
+        <div *ngIf="sessionState === 'feedback' && currentFeedback" class="space-y-6">
+            <!-- AI Feedback Component gets re-used here. We'll pass the feedback data into a shared component later. -->
+            <!-- For now, we will render it beautifully inline directly on the interview page. -->
+
+            <div class="bg-white shadow rounded-xl p-8 border border-gray-100">
+                <div class="flex items-center gap-3 mb-6 border-b border-gray-100 pb-4">
+                    <div class="h-10 w-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                        <svg class="h-6 w-6 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                            viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-900">AI Detailed Feedback</h2>
+                </div>
+
+                <!-- Score Widgets -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div
+                        class="bg-blue-50 rounded-xl p-5 border border-blue-100 text-center flex flex-col items-center justify-center">
+                        <span class="text-sm font-semibold text-blue-800 uppercase tracking-wider mb-2">Fluency</span>
+                        <div class="text-4xl font-black text-blue-600">{{ currentFeedback.fluencyScore }}<span
+                                class="text-xl text-blue-400">/10</span></div>
+                    </div>
+                    <div
+                        class="bg-purple-50 rounded-xl p-5 border border-purple-100 text-center flex flex-col items-center justify-center">
+                        <span class="text-sm font-semibold text-purple-800 uppercase tracking-wider mb-2">Clarity</span>
+                        <div class="text-4xl font-black text-purple-600">{{ currentFeedback.clarityScore }}<span
+                                class="text-xl text-purple-400">/10</span></div>
+                    </div>
+                    <div
+                        class="bg-orange-50 rounded-xl p-5 border border-orange-100 text-center flex flex-col items-center justify-center">
+                        <span
+                            class="text-sm font-semibold text-orange-800 uppercase tracking-wider mb-2">Confidence</span>
+                        <div class="text-4xl font-black text-orange-600">{{ currentFeedback.confidenceScore }}<span
+                                class="text-xl text-orange-400">/10</span></div>
+                    </div>
+                </div>
+
+                <!-- Coach Notes -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-gray-900 mb-3">Coach's Advice</h3>
+                    <p class="text-gray-700 bg-gray-50 p-4 rounded-lg border border-gray-200 leading-relaxed">
+                        {{ currentFeedback.feedback }}
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <!-- Mistakes -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-3 flex items-center">
+                            <svg class="h-5 w-5 text-red-500 mr-2" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            Mistakes Identified
+                        </h3>
+                        <ul class="space-y-2">
+                            <li *ngIf="currentFeedback.mistakes?.length === 0" class="text-gray-500 italic">None found!
+                                Great job.</li>
+                            <li *ngFor="let mistake of currentFeedback.mistakes"
+                                class="text-red-700 bg-red-50 px-3 py-2 rounded border border-red-100 text-sm">
+                                {{ mistake }}
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Improvements -->
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-3 flex items-center">
+                            <svg class="h-5 w-5 text-blue-500 mr-2" xmlns="http://www.w3.org/2000/svg"
+                                viewBox="0 0 20 20" fill="currentColor">
+                                <path
+                                    d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464A1 1 0 106.464 5.05l-.707-.707a1 1 0 00-1.414 1.414l.707.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1h4v1a2 2 0 11-4 0zM12 14c.015-.34.208-.646.477-.859a4 4 0 10-4.954 0c.27.213.462.519.476.859h4.002z" />
+                            </svg>
+                            Polished Professional Version
+                        </h3>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 h-full">
+                            <p class="text-gray-800 text-sm italic">"{{ currentFeedback.professionalVersion }}"</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4 border-t border-gray-100">
+                    <button (click)="nextQuestion()"
+                        class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-900 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-900 transition-colors">
+                        {{ currentQuestionIndex < questions.length - 1 ? 'Next Question' : 'Finish Interview' }}
+                            </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- COMPLETED STATE -->
+        <div *ngIf="sessionState === 'completed'"
+            class="bg-white shadow rounded-xl p-10 border border-gray-100 max-w-2xl mx-auto text-center">
+            <div class="mx-auto h-24 w-24 bg-emerald-100 rounded-full flex items-center justify-center mb-6">
+                <svg class="h-12 w-12 text-emerald-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-4">Interview Completed!</h2>
+            <p class="text-lg text-gray-600 mb-8">Great job practicing your corporate communication. Your progress has
+                been saved towards your dashboard.</p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button (click)="goHome()"
+                    class="inline-flex justify-center items-center px-6 py-3 border border-gray-300 shadow-sm text-base font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Back to Dashboard
+                </button>
+                <button (click)="sessionState = 'setup'"
+                    class="inline-flex justify-center items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
+                    Start Another Round
+                </button>
+            </div>
+        </div>
+
+    </div>
+</div>
